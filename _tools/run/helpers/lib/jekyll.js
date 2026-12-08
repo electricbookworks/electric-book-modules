@@ -7,7 +7,7 @@ const extraExcludesConfig = require('./extraExcludesConfig.js')
 const deployTypeConfig = require('./deployTypeConfig.js')
 
 // Run Jekyll
-async function jekyll (argv) {
+async function jekyll (argv, buildScope) {
   // Use 'build' unless we're starting a webserver
   let command = 'build'
   if (!argv.dontserve && argv.format === 'web' && argv._[0] === 'output') {
@@ -35,7 +35,7 @@ async function jekyll (argv) {
   // We need the configs string passed to argv
   // plus any auto-generated excludes config
   let configs = configString(argv)
-  const extraConfigs = await extraExcludesConfig(argv)
+  const extraConfigs = await extraExcludesConfig(argv, buildScope)
   if (extraConfigs) {
     configs += ',' + extraConfigs
   }
