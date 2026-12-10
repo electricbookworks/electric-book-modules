@@ -71,7 +71,7 @@ async function buildPdf (argv) {
     if (!argv.skipwebpack) {
       await buildHelpers.webpack(argv)
     }
-    await buildHelpers.jekyll(argv)
+    await buildHelpers.jekyll(argv, { onlyBook: true })
   }
   await buildHelpers.processContent(argv)
   await buildHelpers.renderIndexComments(argv)

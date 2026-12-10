@@ -6,19 +6,16 @@ const explicitOption = require('./explicitOption.js')
 
 // Config to exclude unnecessary books and translations
 // from a Jekyll build.
-async function extraExcludesConfig (argv) {
+async function extraExcludesConfig (argv, { onlyBook = false } = {}) {
   // Default is an empty config file, for no excludes.
   // Create it and/or make it an empty file.
   const pathToTempExcludesConfig = '_output/.temp/_config.excludes.yml'
   await fsPromises.mkdir('_output/.temp', { recursive: true })
   await fsPromises.writeFile(pathToTempExcludesConfig, '')
 
-  // If we're outputting a particular book/work,
-  // and the user explicitly asked for that book
-  // (as opposed to omitting --book and using defaults),
-  // build up a list of things we can safely exclude
-  // to speed up the build.
-  if (argv && argv.book && explicitOption('book')) {
+  // A caller-selected target or an explicit CLI book narrows the build;
+  // the CLI's default book alone does not.
+  if (argv && argv.book && (onlyBook || explicitOption('book'))) {
     // Collect the extra paths/globs we want to exclude.
     const extraExcludes = []
 
