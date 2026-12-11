@@ -8,29 +8,17 @@ async function renderIndexLinks (argv) {
   if (projectSettings()['dynamic-indexing'] !== false) {
     console.log('Adding links to reference indexes ...')
 
-    try {
-      let indexLinksProcess
-      if (languagePathSegment(argv)) {
-        indexLinksProcess = spawn(
-          'gulp',
-          ['renderIndexListReferences',
-            '--book', argv.book,
-            '--language', argv.language,
-            '--format', argv.format]
-        )
-      } else {
-        indexLinksProcess = spawn(
-          'gulp',
-          ['renderIndexListReferences',
-            '--book', argv.book,
-            '--format', argv.format]
-        )
-      }
-      await logProcess(indexLinksProcess, 'Index links')
-      return true
-    } catch (error) {
-      console.log(error)
+    const args = ['renderIndexListReferences', '--book', argv.book, '--format', argv.format]
+    if (languagePathSegment(argv)) {
+      args.push('--language', argv.language)
     }
+    if (argv.configs) {
+      args.push('--configs', argv.configs)
+    }
+    if (!await logProcess(spawn('gulp', args), 'Index links')) {
+      throw new Error('Could not render index links for ' + argv.book)
+    }
+    return true
   }
 }
 
