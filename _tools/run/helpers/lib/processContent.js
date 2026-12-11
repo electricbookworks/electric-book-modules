@@ -9,11 +9,8 @@ async function processContent (argv) {
   // get files
   const files = await htmlFilePaths(argv)
 
-  // For each one, run processing tasks
-  files.forEach(function (file) {
-    // Replace unescaped named entities with XML entities
-    replaceNamedEntitiesWithNumeric(file)
-  })
+  // Finish replacing entities before the next stage reads or rewrites the files.
+  await Promise.all(files.map(replaceNamedEntitiesWithNumeric))
 }
 
 module.exports = processContent
