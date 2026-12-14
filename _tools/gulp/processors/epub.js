@@ -16,11 +16,11 @@ const { paths } = require('../helpers/paths.js')
 const epubTransformations = require('require-all')(fsPath.join(__dirname, '/../transformations/epub'))
 
 // Run epub transformations from scripts in transformations/epub
-function runEpubTransformations (done) {
-  gulp.src([paths.epub.src], { base: './' })
+function runEpubTransformations () {
+  return gulp.src([paths.epub.src], { base: './' })
     .pipe(cheerio({
       run: function ($) {
-        Object.keys(epubTransformations).forEach(async function (transformation) {
+        Object.keys(epubTransformations).forEach(function (transformation) {
           epubTransformations[transformation][transformation]($)
         })
       },
@@ -31,7 +31,6 @@ function runEpubTransformations (done) {
     }))
     .pipe(debug({ title: 'Performing epub HTML transformations ...' }))
     .pipe(gulp.dest('./'))
-  done()
 }
 
 // Convert all file names in internal links from .html to .xhtml.

@@ -2,26 +2,16 @@ const spawn = require('cross-spawn')
 const logProcess = require('./logProcess.js')
 
 // Process index comments as targets in output HTML
-async function processComments (work, language) {
-  try {
-    let indexCommentsProcess
-    if (language) {
-      indexCommentsProcess = spawn(
-        'gulp',
-        ['renderIndexCommentsAsTargets',
-          '--book', work,
-          '--language', language]
-      )
-    } else {
-      indexCommentsProcess = spawn(
-        'gulp',
-        ['renderIndexCommentsAsTargets', '--book', work]
-      )
-    }
-    await logProcess(indexCommentsProcess, 'Index comments')
-    return true
-  } catch (error) {
-    console.log(error)
+async function processComments (work, language, { format, configs }) {
+  const args = ['renderIndexCommentsAsTargets', '--book', work, '--format', format]
+  if (language) {
+    args.push('--language', language)
+  }
+  if (configs) {
+    args.push('--configs', configs)
+  }
+  if (!await logProcess(spawn('gulp', args), 'Index comments')) {
+    throw new Error('Could not render index targets for ' + (language ? `${work}/${language}` : work))
   }
 }
 

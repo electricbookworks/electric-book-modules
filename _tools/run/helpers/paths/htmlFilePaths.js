@@ -49,31 +49,21 @@ async function htmlFilePaths (argv, extension, options) {
 
   if (options && options.allFiles === true) {
     const allWorks = await works()
-    await allWorks.forEach(async function (work) {
+    for (const work of allWorks) {
       // Add the files for this work
       const files = fileList(argv, work)
       const filePaths = buildPaths(files, extension, work)
 
       // Add its paths to the paths array
-      filePaths.forEach(function (path) {
-        paths.push(path)
-      })
+      paths.push(...filePaths)
 
       // Get the translations for this work
-      const languages = await translations(work)
-
-      if (languages.length > 0) {
-        languages.forEach(function (language) {
-          const languageFiles = fileList(argv, work, language)
-          const languagePaths = buildPaths(languageFiles, extension, work, '/' + language)
-
-          // Add its paths to the paths array
-          languagePaths.forEach(function (languagePath) {
-            paths.push(languagePath)
-          })
-        })
+      for (const language of await translations(work)) {
+        const languageFiles = fileList(argv, work, language)
+        const languagePaths = buildPaths(languageFiles, extension, work, '/' + language)
+        paths.push(...languagePaths)
       }
-    })
+    }
   } else {
     const files = fileList(argv)
     paths = buildPaths(files, extension, argv.book, languagePathSegment(argv))

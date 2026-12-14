@@ -18,7 +18,7 @@ if (typeof window !== 'undefined') {
 // without losing HTML tags. Useful for slugifying
 // HTML where the tags are important but we don't
 // want entities in the slug. Works in browser/Puppeteer.
-// This has a Cheerio equivalent in _tools/gulp/processors/indexes.js.
+// This has a Cheerio equivalent in _tools/utilities/render-index-targets.js.
 function ebDecodeHtmlEntitiesPreservingTags (html) {
   const div = document.createElement('div')
   div.innerHTML = html

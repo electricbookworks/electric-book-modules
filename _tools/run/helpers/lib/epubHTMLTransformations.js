@@ -6,26 +6,14 @@ const languagePathSegment = require('../paths/languagePathSegment.js')
 async function epubHTMLTransformations (argv) {
   console.log('Running epub HTML transformations ...')
 
-  try {
-    let epubHTMLTransformationsProcess
-    if (languagePathSegment(argv)) {
-      epubHTMLTransformationsProcess = spawn(
-        'gulp',
-        ['runEpubTransformations',
-          '--book', argv.book,
-          '--language', argv.language]
-      )
-    } else {
-      epubHTMLTransformationsProcess = spawn(
-        'gulp',
-        ['runEpubTransformations', '--book', argv.book]
-      )
-    }
-    await logProcess(epubHTMLTransformationsProcess, 'Run epub HTML transformations')
-    return true
-  } catch (error) {
-    console.log(error)
+  const args = ['runEpubTransformations', '--book', argv.book]
+  if (languagePathSegment(argv)) {
+    args.push('--language', argv.language)
   }
+  if (!await logProcess(spawn('gulp', args), 'Run epub HTML transformations')) {
+    throw new Error('EPUB HTML transformations failed for ' + argv.book)
+  }
+  return true
 }
 
 module.exports = epubHTMLTransformations

@@ -3,8 +3,10 @@ const buildReferenceIndex = require('../reindex/build-reference-index.js')
 const buildSearchIndex = require('../reindex/build-search-index.js')
 const webpack = require('./webpack.js')
 const jekyll = require('./jekyll.js')
-const renderMathjax = require('./renderMathjax.js')
-const renderIndexComments = require('./renderIndexComments.js')
+const processContent = require('./processContent.js')
+const epubHTMLTransformations = require('./epubHTMLTransformations.js')
+const works = require('../paths/works.js')
+const translations = require('../paths/translations.js')
 const allFilesListed = require('./allFilesListed.js')
 const projectSettings = require('./projectSettings.js')
 const configsObject = require('./configsObject.js')
@@ -25,17 +27,25 @@ async function refreshIndexes (argv) {
       await fs.emptyDir(process.cwd() + '/_site')
       await webpack(_argv)
       await jekyll(_argv)
-    }
-    if (argv.format === 'print-pdf' ||
-      argv.format === 'screen-pdf' ||
-      argv.format === 'epub') {
-      await renderMathjax(_argv, { allFiles: true })
-      await renderIndexComments(_argv, { allFiles: true })
+
+      // Scrape the same DOM used to place the shipped anchors: before MathJax
+      // and PDF transformations, but after EPUB transformations.
+      if (argv.format === 'epub' || argv.format === 'print-pdf' || argv.format === 'screen-pdf') {
+        for (const book of await works()) {
+          for (const language of ['', ...await translations(book)]) {
+            const bookArgs = { ..._argv, book, language }
+            await processContent(bookArgs)
+            if (argv.format === 'epub') {
+              await epubHTMLTransformations(bookArgs)
+            }
+          }
+        }
+      }
     }
 
     const filesForIndexing = await allFilesListed(_argv, { check: true })
     if (projectSettings()['dynamic-indexing'] !== false) {
-      buildReferenceIndex(argv.format, filesForIndexing)
+      await buildReferenceIndex(argv.format, filesForIndexing)
     }
 
     if (argv.format === 'web' ||
