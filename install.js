@@ -9,7 +9,7 @@ const path = require('path')
  */
 
 // Folders to sync to parent package.
-const FOLDERS_TO_SYNC = ['_tools', '_webpack']
+const FOLDERS_TO_SYNC = ['_tools', '_webpack', '_app', '_includes', '_sass']
 
 let moduleRoot
 let parentRoot
