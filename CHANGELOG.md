@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+## [4.0.0](https://github.com/electricbookworks/electric-book-modules/compare/v3.2.4...v4.0.0) (2026-12-15)
+
 ### [3.2.4](https://github.com/electricbookworks/electric-book-modules/compare/v3.2.3...v3.2.4) (2026-12-14)
 
 ### [3.2.3](https://github.com/electricbookworks/electric-book-modules/compare/v3.2.2...v3.2.3) (2026-12-10)
