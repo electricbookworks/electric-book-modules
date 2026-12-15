@@ -156,7 +156,8 @@ function ebNavBuildBookList () {
       const startPage = ebNavGetWorkProperty(workData, ['products', process.env.config.output, 'start-page']) ||
                         ebNavGetWorkProperty(workData, ['products', 'web', 'start-page']) ||
                         'index'
-      link.href = `${process.env.config.baseurl}/${workKey}/${startPage}.html`
+      const baseUrl = process.env.config.output === 'web' ? `${process.env.config.baseurl}/${workKey}` : `${workKey}`
+      link.href = `${baseUrl}/${startPage}.html`
       link.innerHTML = ebNavProcessMarkdown(workTitle)
     }
     li.appendChild(link)
